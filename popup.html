@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --bg: #141517;
+    --card: #1e2024;
+    --card-2: #282b30;
+    --border: #33373e;
+    --text: #eceef2;
+    --muted: #9da3ae;
+    --primary: #0866ff;
+    --primary-hover: #1b74ff;
+    --success: #31a24c;
+    --warn: #f7b928;
+    --danger: #f02849;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 340px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    padding: 14px;
+    line-height: 1.45;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #0099ff, #0866ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .brand .ver {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--primary); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #chat-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(49, 162, 76, .16);
+    color: #5cd675;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge.warn { background: rgba(247, 185, 40, .16); color: var(--warn); }
+  .badge.err { background: rgba(240, 40, 73, .16); color: #ff6b81; }
+  .status-line {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status-line.ok { color: #5cd675; }
+  .status-line.err { color: #ff6b81; }
+  .warning-box {
+    display: none;
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(247, 185, 40, .1);
+    border: 1px solid rgba(247, 185, 40, .28);
+    color: #f8cc66;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  select {
+    width: 100%;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--primary); }
+
+  details.advanced {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  details.advanced summary {
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.advanced summary::after { content: '▸'; transition: transform .15s; }
+  details.advanced[open] summary::after { transform: rotate(90deg); }
+  details.advanced .adv-body {
+    padding: 0 12px 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .check-row input {
+    margin-top: 2px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .check-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, opacity .15s, transform .05s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active:not(:disabled) { transform: scale(.99); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-top: 7px;
+  }
+  .btn-secondary:hover:not(:disabled) { background: #32363d; }
+  .btn-danger {
+    background: rgba(240, 40, 73, .16);
+    color: #ff6b81;
+    border: 1px solid rgba(240, 40, 73, .35);
+  }
+  .btn-danger:hover:not(:disabled) { background: rgba(240, 40, 73, .26); }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-row .btn { flex: 1; margin-top: 0; }
+
+  .progress-panel { display: none; }
+  .progress-panel.active { display: block; }
+  .prog-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .4; transform: scale(.85); }
+  }
+  .prog-metric { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
+  .prog-metric b { color: var(--text); }
+  .bar-track {
+    height: 6px;
+    background: var(--card-2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 9px 0;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0866ff, #45bd62);
+    border-radius: 99px;
+    transition: width .25s;
+  }
+  .bar-fill.indet {
+    width: 45%;
+    animation: slide 1.3s ease-in-out infinite;
+  }
+  @keyframes slide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+  }
+  .prog-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .wrong-page {
+    display: none;
+    text-align: center;
+    padding: 18px 12px;
+  }
+  .wrong-page .big-ico { font-size: 30px; margin-bottom: 8px; }
+  .wrong-page p { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+
+  .footer-tip {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">💬</div>
+      <div>
+        <h1>Messenger Export</h1>
+        <div class="ver">v2.0 · HTML / JSON / TXT / MD</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-refresh" title="Quét lại cuộc trò chuyện hiện tại">↻</button>
+  </div>
+
+  <!-- Wrong page empty state -->
+  <div class="card wrong-page" id="wrong-page">
+    <div class="big-ico">🧭</div>
+    <p>Hãy mở một cuộc trò chuyện trên <b>messenger.com</b> hoặc <b>facebook.com/messages</b> để bắt đầu xuất tin nhắn.</p>
+    <button class="btn btn-primary" id="btn-open-messenger">Mở Messenger</button>
+  </div>
+
+  <!-- Main controls -->
+  <div id="main-panel">
+    <div class="card">
+      <div class="chat-head">
+        <div id="chat-name">Đang kết nối...</div>
+        <span class="badge" id="visible-badge">—</span>
+      </div>
+      <div class="status-line" id="status">Đang kiểm tra trang Messenger...</div>
+      <div class="warning-box" id="warning-box"></div>
+    </div>
+
+    <!-- Active job progress -->
+    <div class="card progress-panel" id="progress-panel">
+      <div class="prog-title">
+        <span class="pulse-dot"></span>
+        <span id="prog-title-text">Đang tải lịch sử...</span>
+      </div>
+      <div class="prog-metric" id="prog-count">Đã thu thập: <b>0</b> tin nhắn</div>
+      <div class="prog-metric" id="prog-sub"></div>
+      <div class="bar-track"><div class="bar-fill indet" id="prog-bar"></div></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-stop-export">Dừng &amp; Xuất ngay</button>
+        <button class="btn btn-danger" id="btn-cancel">Hủy bỏ</button>
+      </div>
+      <div class="prog-note">💡 Bạn có thể đóng cửa sổ này — tiến độ và nút dừng vẫn hiện ở góc dưới bên phải trang Messenger.</div>
+    </div>
+
+    <!-- Idle actions -->
+    <div id="controls-panel">
+      <div class="card">
+        <div class="field">
+          <label for="format">Định dạng file xuất</label>
+          <select id="format">
+            <option value="html">HTML tương tác (Đẹp nhất · Tìm kiếm · Ảnh)</option>
+            <option value="json">JSON (Dữ liệu chuẩn · Tương thích v1)</option>
+            <option value="txt">Plain Text (.txt gọn gàng theo ngày)</option>
+            <option value="md">Markdown (.md cho Notion / Obsidian)</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="advanced" id="advanced-box">
+        <summary>⚙️ Tùy chọn nâng cao</summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="scroll-scope">Phạm vi khi cuộn lịch sử</label>
+            <select id="scroll-scope">
+              <option value="all">Toàn bộ lịch sử cuộc trò chuyện</option>
+              <option value="days:7">7 ngày gần nhất</option>
+              <option value="days:30">30 ngày gần nhất</option>
+              <option value="days:90">90 ngày gần nhất</option>
+              <option value="days:365">1 năm gần nhất</option>
+              <option value="max:500">Tối đa 500 tin nhắn gần nhất</option>
+              <option value="max:2000">Tối đa 2.000 tin nhắn gần nhất</option>
+              <option value="max:5000">Tối đa 5.000 tin nhắn gần nhất</option>
+            </select>
+          </div>
+          <div class="field" id="embed-row">
+            <label class="check-row">
+              <input type="checkbox" id="embed-images" checked>
+              <span>
+                Nhúng ảnh offline vào file HTML
+                <span class="check-hint">Bật để xem ảnh kể cả khi mất mạng. Tắt nếu chat có hàng nghìn ảnh để xuất nhanh &amp; nhẹ hơn.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <button class="btn btn-primary" id="btn-scroll" disabled>⬇️ Cuộn lịch sử &amp; Xuất toàn bộ</button>
+      <button class="btn btn-secondary" id="btn-export" disabled>⚡ Xuất nhanh phần đang hiển thị</button>
+    </div>
+
+    <div class="footer-tip">Hỗ trợ cả giao diện Messenger Tiếng Việt &amp; Tiếng Anh</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
